@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Gateway</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b36; --text:#e6e8ee; --muted:#8b93a7; --accent:#6ea8fe; --ok:#3ccf91; --warn:#f5b84b; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:baseline; gap:16px; padding:20px 28px 8px; }
+  h1 { font-size:18px; margin:0; letter-spacing:.2px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .live { margin-left:auto; color:var(--muted); font-size:12px; }
+  .live i { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ok); margin-right:6px; }
+  main { padding:12px 28px 32px; display:grid; gap:16px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .card, .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  .card { padding:14px 16px; }
+  .card b { display:block; font-size:24px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .card span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.6px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px){ .grid2 { grid-template-columns:1fr; } }
+  .panel h2 { font-size:13px; margin:0; padding:12px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; padding:8px 16px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  tr:last-child td { border-bottom:none; }
+  .pill { padding:2px 8px; border-radius:999px; font-size:12px; background:#222838; }
+  .pill.ok { color:var(--ok); } .pill.hit { color:var(--accent); } .pill.bad { color:var(--bad); } .pill.warn { color:var(--warn); }
+  .bar { height:6px; background:#222838; border-radius:3px; overflow:hidden; min-width:80px; }
+  .bar > div { height:100%; background:var(--accent); }
+  .empty { color:var(--muted); padding:16px; }
+  .route { color:var(--muted); max-width:340px; overflow:hidden; text-overflow:ellipsis; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LLM Gateway</h1>
+  <span class="sub" id="cfg"></span>
+  <span class="live"><i></i><span id="updated">connecting…</span></span>
+</header>
+<main>
+  <section class="cards" id="cards"></section>
+  <div class="grid2">
+    <section class="panel"><h2>Models</h2><div id="models"></div></section>
+    <section class="panel"><h2>Token budgets by key</h2><div id="usage"></div></section>
+  </div>
+  <section class="panel"><h2>Recent requests</h2><div id="recent"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ms = s => s == null ? "–" : (s < 1 ? Math.round(s * 1000) + " ms" : s.toFixed(2) + " s");
+const pct = v => v == null ? "–" : Math.round(v * 100) + "%";
+
+function render(d) {
+  const t = d.totals, c = d.config;
+  $("cfg").textContent = `routing ${c.routing ? "on (threshold " + c.threshold + ")" : "off"} · cache ${c.cache ? "on (similarity " + c.similarity + ")" : "off"} · ` +
+    Object.entries(c.models).map(([k, v]) => `${k} = ${v}`).join(", ");
+  const cards = [
+    ["Requests", t.requests], ["Cache hit rate", pct(d.cache_hit_rate)], ["p50 latency", ms(d.p50_s)],
+    ["p95 latency", ms(d.p95_s)], ["Fallbacks", t.fallbacks], ["Rate / budget limited", t.limited], ["Errors", t.errors],
+  ];
+  $("cards").innerHTML = cards.map(([k, v]) => `<div class="card"><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+
+  const models = Object.entries(d.per_model);
+  const maxReq = Math.max(1, ...models.map(([, m]) => m.requests));
+  $("models").innerHTML = models.length ? `<table><tr><th>Model</th><th>Requests</th><th></th><th>Tokens</th><th>p50</th><th>p95</th></tr>` +
+    models.map(([n, m]) => `<tr><td>${esc(n)}</td><td>${m.requests}</td><td><div class="bar"><div style="width:${100 * m.requests / maxReq}%"></div></div></td><td>${m.tokens.toLocaleString()}</td><td>${ms(m.p50_s)}</td><td>${ms(m.p95_s)}</td></tr>`).join("") + `</table>`
+    : `<div class="empty">No requests yet.</div>`;
+
+  const usage = d.usage;
+  $("usage").innerHTML = usage.length ? `<table><tr><th>Key</th><th>Team</th><th>Used today</th><th></th><th>Budget</th></tr>` +
+    usage.map(u => `<tr><td>${esc(u.key)}</td><td>${esc(u.team)}</td><td>${u.tokens_today.toLocaleString()}</td><td><div class="bar"><div style="width:${Math.min(100, 100 * u.tokens_today / u.budget)}%;background:${u.tokens_today >= u.budget ? "var(--bad)" : "var(--accent)"}"></div></div></td><td>${u.budget.toLocaleString()}</td></tr>`).join("") + `</table>`
+    : `<div class="empty">No API keys configured (open access).</div>`;
+
+  const pill = r => {
+    if (r.status !== "ok") return `<span class="pill ${r.status === "error" ? "bad" : "warn"}">${esc(r.status)}</span>`;
+    if (r.cache === "exact" || r.cache === "semantic") return `<span class="pill hit">cache ${esc(r.cache)}</span>`;
+    return `<span class="pill ok">${r.fallback ? "ok · fallback" : "ok"}</span>`;
+  };
+  $("recent").innerHTML = d.recent.length ? `<table><tr><th>Time</th><th>Team</th><th>Model</th><th>Result</th><th>Latency</th><th>Tokens</th><th>Why this model</th></tr>` +
+    d.recent.map(r => `<tr><td>${new Date(r.t * 1000).toLocaleTimeString()}</td><td>${esc(r.team)}</td><td>${esc(r.model)}</td><td>${pill(r)}</td><td>${ms(r.latency_s)}</td><td>${r.tokens ?? 0}</td><td class="route" title="${esc(r.route)}">${esc(r.route)}</td></tr>`).join("") + `</table>`
+    : `<div class="empty">Send a request to /v1/chat/completions to see it here.</div>`;
+  $("updated").textContent = "updated " + new Date().toLocaleTimeString();
+}
+
+async function tick() {
+  try { render(await (await fetch("/stats")).json()); }
+  catch (e) { $("updated").textContent = "gateway unreachable"; }
+}
+tick(); setInterval(tick, 2000);
+</script>
+</body>
+</html>

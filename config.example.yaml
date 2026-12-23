@@ -1,0 +1,26 @@
+# Two local models through Ollama's OpenAI-compatible API. No paid API needed.
+models:
+  - name: small
+    upstream: llama3.2:3b
+    tier: small
+    cost_per_1k_tokens: 0.10   # notional, for budgets and reports
+  - name: large
+    upstream: qwen2.5:7b
+    tier: large
+    cost_per_1k_tokens: 0.60
+
+keys:
+  - {key: team-search-key, team: search, requests_per_minute: 120, daily_token_budget: 500000}
+  - {key: team-support-key, team: support, requests_per_minute: 30, daily_token_budget: 100000}
+
+routing:
+  enabled: true
+  small: small
+  large: large
+  threshold: 0.5
+  fallback: true
+
+cache:
+  enabled: true
+  embed_model: nomic-embed-text
+  similarity: 0.92

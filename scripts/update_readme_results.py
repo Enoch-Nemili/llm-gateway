@@ -21,10 +21,12 @@ def block(text: str, name: str, content: str) -> str:
 
 def main() -> None:
     table = (ROOT / "loadtest" / "RESULTS.md").read_text(encoding="utf-8").strip()
-    g = json.loads((OUT / "routing-cache.json").read_text())["summary"]["gateway"]
+    run = json.loads((OUT / "routing-cache.json").read_text())["summary"]
+    g = run["gateway"]
     lines = [
         f"Models `{g['models']['small']}` (small) and `{g['models']['large']}` (large) on Ollama, temperature 0, "
-        f"concurrency 4, cache similarity {g['similarity']}, routing threshold {g['threshold']}. "
+        f"{run.get('concurrency', 1)} request(s) at a time, cache similarity {g['similarity']}, "
+        f"routing threshold {g['threshold']}. "
         "Cost is notional (0.10 vs 0.60 per 1k tokens, set in the config) to show relative savings.",
         "",
         table,

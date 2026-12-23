@@ -80,6 +80,12 @@ bash scripts/run_experiments.sh
 *Not run yet: these numbers come only from `scripts/run_experiments.sh` on real models.*
 <!-- results:end -->
 
+### What happened under load
+
+The first full run sent 4 requests at a time to one laptop. Long answers from `qwen2.5:7b` then took over 60 seconds, past the gateway's timeout. The gateway kept serving: requests fell back to the small model, and after 3 failures the circuit breaker skipped the large model for 30 seconds. But that distorted the comparison. In the "all on the large model" baseline, 5 of 38 requests were answered by the small model and 2 failed when both models timed out (p95 latency 111 s). The router had scored every hard prompt for the large model, but only 43% were served by it.
+
+That run is kept in [`loadtest/results/overload-c4/`](loadtest/results/overload-c4/). Since then the report counts fallbacks and circuit-open skips, and separates the router's *decision* from the model that *answered*, so overload can't pass for savings. The comparison above runs one request at a time with a 300 s timeout.
+
 ### Choosing the cache threshold
 
 <!-- sweep:start -->

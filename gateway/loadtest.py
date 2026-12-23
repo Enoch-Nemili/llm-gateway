@@ -55,6 +55,9 @@ def summarize(rows: list[dict[str, Any]], cost_per_1k: dict[str, float], large: 
     should_hit = [r for r in ok if r["kind"] in ("paraphrase", "repeat")]
     near = [r for r in ok if r["kind"] == "near_miss"]
     routed = [r for r in called if r["kind"] == "base"]
+    # What the router decided, from its explanation header, separately from which model
+    # finally answered (a timeout can push a request to the fallback model).
+    decided = [r for r in rows if r["kind"] == "base" and r.get("route", "").startswith("auto")]
 
     def rate(n: int, d: int) -> float | None:
         return round(n / d, 3) if d else None
@@ -81,6 +84,14 @@ def summarize(rows: list[dict[str, Any]], cost_per_1k: dict[str, float], large: 
         ),
         "wrong_cache_hits": sum(r["cache"] in ("exact", "semantic") for r in near),
         "near_misses": len(near),
+        "fallbacks": sum(bool(r.get("fallback")) for r in ok),
+        "circuit_open_skips": sum("circuit open" in r.get("route", "") for r in rows),
+        "router_chose_large_for_hard": rate(
+            sum(">=" in r["route"] for r in decided if r["level"] == "hard"), sum(r["level"] == "hard" for r in decided)
+        ),
+        "router_chose_small_for_easy": rate(
+            sum("<" in r["route"] for r in decided if r["level"] == "easy"), sum(r["level"] == "easy" for r in decided)
+        ),
         "hard_sent_to_large": rate(
             sum(r["model"] == large for r in routed if r["level"] == "hard"), sum(r["level"] == "hard" for r in routed)
         ),
@@ -115,6 +126,7 @@ async def _one(client: httpx.AsyncClient, url: str, key: str, model: str, item: 
         "cache": h.get("x-gateway-cache", "-"),
         "similarity": h.get("x-gateway-similarity"),
         "route": h.get("x-gateway-route", ""),
+        "fallback": h.get("x-gateway-fallback") == "true",
         "tokens": int((data.get("usage") or {}).get("total_tokens", 0)) if data else 0,
         "correct": correct(text, item["expect_any"]),
         "answer": text[:400],
@@ -149,7 +161,7 @@ async def run(
     if own:
         await client.aclose()
     summary = summarize(rows, stats["config"].get("cost_per_1k_tokens", {}))
-    summary.update(label=label, requested_model=model, wall_s=wall, gateway=stats["config"])
+    summary.update(label=label, requested_model=model, concurrency=concurrency, wall_s=wall, gateway=stats["config"])
     Path(out).mkdir(parents=True, exist_ok=True)
     path = Path(out) / f"{label.replace('+', '-').replace(' ', '-')}.json"
     path.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2), encoding="utf-8")
@@ -179,8 +191,13 @@ def report(paths: list[str]) -> str:
         ("Cache hits on repeats + paraphrases", lambda s: pct(s["cache_hit_rate_on_repeats_and_paraphrases"])),
         ("Wrong cache hits (near misses served from cache)", lambda s: f"{s['wrong_cache_hits']}/{s['near_misses']}"),
         (
-            "Router: hard → large, easy → small",
-            lambda s: f"{pct(s['hard_sent_to_large'])}, {pct(s['easy_sent_to_small'])}",
+            "Router decision: hard → large, easy → small",
+            lambda s: f"{pct(s.get('router_chose_large_for_hard'))}, {pct(s.get('router_chose_small_for_easy'))}",
+        ),
+        ("Hard prompts actually served by large", lambda s: pct(s["hard_sent_to_large"])),
+        (
+            "Fallbacks / circuit-open skips",
+            lambda s: f"{s.get('fallbacks', 0)} / {s.get('circuit_open_skips', 0)}",
         ),
         ("Errors", lambda s: str(s["errors"])),
     ]

@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Runs every measurement in the README against local Ollama models and writes
-# loadtest/RESULTS.md. Takes roughly 10-20 minutes on a laptop.
+# loadtest/RESULTS.md. Requests run one at a time (CONCURRENCY=1) so the comparison
+# measures routing and caching, not a laptop GPU queueing four 7B generations.
+# Takes roughly 30-60 minutes on a laptop.
 #   bash scripts/run_experiments.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT=8080
+CONCURRENCY="${CONCURRENCY:-1}"
 URL="http://127.0.0.1:$PORT"
 OUT=loadtest/results
 GW=""
@@ -34,14 +37,14 @@ for m in small large; do
 done
 
 echo "== 2/5 Baseline: every request on the large model, no cache"
-llm-gateway loadtest --url "$URL" --label all-large --model large --out "$OUT"
+llm-gateway loadtest --url "$URL" --label all-large --model large --concurrency "$CONCURRENCY" --out "$OUT"
 echo "== 3/5 Routing, no cache"
-llm-gateway loadtest --url "$URL" --label routing --model auto --out "$OUT"
+llm-gateway loadtest --url "$URL" --label routing --model auto --concurrency "$CONCURRENCY" --out "$OUT"
 stop_gateway
 
 echo "== 4/5 Routing + semantic cache"
 start_gateway loadtest/configs/with-cache.yaml
-llm-gateway loadtest --url "$URL" --label routing+cache --model auto --out "$OUT"
+llm-gateway loadtest --url "$URL" --label routing+cache --model auto --concurrency "$CONCURRENCY" --out "$OUT"
 
 echo "== 5/5 Rate limit: 40 rapid requests on a key allowed 30 per minute"
 python3 - "$URL" > "$OUT/rate-limit.json" <<'PY'

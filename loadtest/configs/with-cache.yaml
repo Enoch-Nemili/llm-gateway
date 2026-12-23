@@ -1,13 +1,15 @@
-# Load-test config: routing and semantic cache (similarity fixed at 0.92 before the run).
+# Load-test config: routing and semantic cache (similarity fixed at 0.92 before the run). Timeout raised to 300 s so a slow laptop doesn't trigger fallbacks.
 models:
 - name: small
   upstream: llama3.2:3b
   tier: small
   cost_per_1k_tokens: 0.1
+  timeout_s: 300.0
 - name: large
   upstream: qwen2.5:7b
   tier: large
   cost_per_1k_tokens: 0.6
+  timeout_s: 300.0
 keys:
 - key: team-search-key
   team: search

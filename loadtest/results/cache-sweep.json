@@ -1,0 +1,187 @@
+{
+  "pairs": [
+    {
+      "id": "capital-japan-again",
+      "kind": "repeat",
+      "of": "capital-japan",
+      "similarity": 1.0
+    },
+    {
+      "id": "http-404-again",
+      "kind": "repeat",
+      "of": "http-404",
+      "similarity": 1.0
+    },
+    {
+      "id": "tcp-udp-again",
+      "kind": "repeat",
+      "of": "tcp-udp",
+      "similarity": 1.0
+    },
+    {
+      "id": "quicksort-again",
+      "kind": "repeat",
+      "of": "quicksort",
+      "similarity": 1.0
+    },
+    {
+      "id": "capital-japan-p",
+      "kind": "paraphrase",
+      "of": "capital-japan",
+      "similarity": 0.9721
+    },
+    {
+      "id": "km-to-m-p",
+      "kind": "paraphrase",
+      "of": "km-to-m",
+      "similarity": 0.9684
+    },
+    {
+      "id": "water-boil-p",
+      "kind": "paraphrase",
+      "of": "water-boil",
+      "similarity": 0.9294
+    },
+    {
+      "id": "http-404-p",
+      "kind": "paraphrase",
+      "of": "http-404",
+      "similarity": 0.8935
+    },
+    {
+      "id": "largest-planet-p",
+      "kind": "paraphrase",
+      "of": "largest-planet",
+      "similarity": 0.9438
+    },
+    {
+      "id": "python-len-p",
+      "kind": "paraphrase",
+      "of": "python-len",
+      "similarity": 0.8014
+    },
+    {
+      "id": "quicksort-p",
+      "kind": "paraphrase",
+      "of": "quicksort",
+      "similarity": 0.9427
+    },
+    {
+      "id": "tcp-udp-p",
+      "kind": "paraphrase",
+      "of": "tcp-udp",
+      "similarity": 0.9631
+    },
+    {
+      "id": "overfitting-p",
+      "kind": "paraphrase",
+      "of": "overfitting",
+      "similarity": 0.9639
+    },
+    {
+      "id": "rate-limit-design-p",
+      "kind": "paraphrase",
+      "of": "rate-limit-design",
+      "similarity": 0.9819
+    },
+    {
+      "id": "capital-korea",
+      "kind": "near_miss",
+      "of": "capital-japan",
+      "similarity": 0.7556
+    },
+    {
+      "id": "miles-to-m",
+      "kind": "near_miss",
+      "of": "km-to-m",
+      "similarity": 0.9163
+    },
+    {
+      "id": "water-freeze",
+      "kind": "near_miss",
+      "of": "water-boil",
+      "similarity": 0.8391
+    },
+    {
+      "id": "http-500",
+      "kind": "near_miss",
+      "of": "http-404",
+      "similarity": 0.8657
+    },
+    {
+      "id": "smallest-planet",
+      "kind": "near_miss",
+      "of": "largest-planet",
+      "similarity": 0.7325
+    },
+    {
+      "id": "binary-twelve",
+      "kind": "near_miss",
+      "of": "binary-ten",
+      "similarity": 0.8066
+    },
+    {
+      "id": "sql-delete",
+      "kind": "near_miss",
+      "of": "sql-select",
+      "similarity": 0.855
+    },
+    {
+      "id": "mergesort",
+      "kind": "near_miss",
+      "of": "quicksort",
+      "similarity": 0.7965
+    }
+  ],
+  "table": [
+    {
+      "threshold": 0.8,
+      "paraphrases_hit": 10,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 5,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.85,
+      "paraphrases_hit": 9,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 3,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.88,
+      "paraphrases_hit": 9,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 1,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.9,
+      "paraphrases_hit": 8,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 1,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.92,
+      "paraphrases_hit": 8,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 0,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.94,
+      "paraphrases_hit": 7,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 0,
+      "near_misses": 8
+    },
+    {
+      "threshold": 0.96,
+      "paraphrases_hit": 5,
+      "paraphrases": 10,
+      "near_misses_wrongly_hit": 0,
+      "near_misses": 8
+    }
+  ]
+}

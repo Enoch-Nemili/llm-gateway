@@ -77,8 +77,33 @@ bash scripts/run_experiments.sh
 ### Results
 
 <!-- results:start -->
-*Not run yet: these numbers come only from `scripts/run_experiments.sh` on real models.*
+Models `llama3.2:3b` (small) and `qwen2.5:7b` (large) on Ollama, temperature 0, 1 request(s) at a time, cache similarity 0.92, routing threshold 0.5. Cost is notional (0.10 vs 0.60 per 1k tokens, set in the config) to show relative savings.
+
+| | all-large | routing | routing+cache |
+|---|---|---|---|
+| Correct answers | 100% | 100% | 100% |
+| Correct: easy / hard | 100% / 100% | 100% / 100% | 100% / 100% |
+| Latency p50 / p95 | 4.21 s / 28.95 s | 3.49 s / 29.34 s | 0.40 s / 27.91 s |
+| Wall time, whole workload | 429.3 s | 363.5 s | 239.9 s |
+| Large-model calls | 38/38 | 12/38 | 9/38 |
+| Tokens used by models (prompt + answer) | 13,339 | 13,048 | 8,056 |
+| Notional cost | 8.003 | 5.681 | 3.978 |
+| Cache hits on repeats + paraphrases | 0% | 0% | 86% |
+| Wrong cache hits (near misses served from cache) | 0/8 | 0/8 | 0/8 |
+| Router decision: hard → large, easy → small | –, – | 100%, 100% | 100%, 100% |
+| Hard prompts actually served by large | 100% | 100% | 100% |
+| Fallbacks / circuit-open skips | 0 / 0 | 0 / 0 | 0 / 0 |
+| Errors | 0 | 0 | 0 |
+
+**Rate limit:** 40 rapid requests on a key allowed 30 per minute: 30 served, 10 refused with 429.
 <!-- results:end -->
+
+**What this shows**
+
+- **Routing alone** moved 26 of 38 requests to the small model: notional cost fell 29% (8.00 → 5.68) with every answer still passing its check. The router sent all 8 hard prompts to the large model and all easy ones to the small model.
+- **Routing + cache** halved cost (−50%, 8.00 → 3.98) and cut total time 44% (429 s → 240 s). Median latency fell from 4.2 s to 0.4 s because 12 of the 14 repeats and paraphrases were answered from the cache, and none of the 8 look-alike questions got a cached answer.
+- **p95 latency barely moved (≈28 s)**: the slowest requests are long answers from the large model, which neither routing nor caching shortens.
+- **Read with care.** The workload is deliberately repetitive (14 of 38 requests are repeats or paraphrases), so cache savings depend on how repetitive real traffic is. The keyword checks catch wrong facts, not the quality gap between a 3B and a 7B answer, and the cost per token is notional.
 
 ### What happened under load
 
@@ -89,7 +114,17 @@ That run is kept in [`loadtest/results/overload-c4/`](loadtest/results/overload-
 ### Choosing the cache threshold
 
 <!-- sweep:start -->
-*Not run yet.*
+Paraphrases and look-alikes matched to their original prompt at each similarity threshold, with `nomic-embed-text`. The gateway's threshold (0.92) was fixed before this ran.
+
+| Threshold | Paraphrases matched | Look-alikes wrongly matched |
+|---|---|---|
+| 0.80 | 10/10 | 5/8 |
+| 0.85 | 9/10 | 3/8 |
+| 0.88 | 9/10 | 1/8 |
+| 0.90 | 8/10 | 1/8 |
+| 0.92 | 8/10 | 0/8 |
+| 0.94 | 7/10 | 0/8 |
+| 0.96 | 5/10 | 0/8 |
 <!-- sweep:end -->
 
 ### Known limits

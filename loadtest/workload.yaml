@@ -1,0 +1,58 @@
+# Load-test workload: what a mixed team might send in an hour, compressed.
+#
+#   kind: base        first time a question is asked
+#         paraphrase  same question, reworded: a cache SHOULD answer it (same_as: id)
+#         repeat      the exact same text again: a cache SHOULD answer it (same_as: id)
+#         near_miss   looks like an earlier question but needs a different answer:
+#                     a cache must NOT reuse that answer (looks_like: id)
+#   level: easy | hard   our own label, used to check the router's choices
+#   expect_any: the answer is correct if it contains any of these (case-insensitive)
+
+requests:
+  # ---------- base questions: easy ----------
+  - {id: capital-japan, kind: base, level: easy, prompt: "What is the capital of Japan?", expect_any: [tokyo]}
+  - {id: km-to-m, kind: base, level: easy, prompt: "How many meters are in 5 kilometers?", expect_any: ["5000", "5,000"]}
+  - {id: water-boil, kind: base, level: easy, prompt: "At what temperature in Celsius does water boil at sea level?", expect_any: ["100"]}
+  - {id: http-404, kind: base, level: easy, prompt: "What does the HTTP status code 404 mean?", expect_any: ["not found"]}
+  - {id: largest-planet, kind: base, level: easy, prompt: "Which planet is the largest in our solar system?", expect_any: [jupiter]}
+  - {id: python-len, kind: base, level: easy, prompt: "Which Python built-in returns the number of items in a list?", expect_any: ["len"]}
+  - {id: sql-select, kind: base, level: easy, prompt: "Which SQL keyword is used to read rows from a table?", expect_any: [select]}
+  - {id: binary-ten, kind: base, level: easy, prompt: "What is the number 10 written in binary?", expect_any: ["1010"]}
+
+  # ---------- base questions: hard ----------
+  - {id: quicksort, kind: base, level: hard, prompt: "Explain why quicksort runs in O(n log n) time on average but O(n^2) in the worst case. What causes the worst case?", expect_any: [pivot]}
+  - {id: palindrome-code, kind: base, level: hard, prompt: "Write a Python function that checks whether a string is a palindrome, ignoring case and spaces, and explain how it works.", expect_any: ["def "]}
+  - {id: tcp-udp, kind: base, level: hard, prompt: "Compare TCP and UDP. What are the trade-offs, and when would you choose each one for a video call?", expect_any: [udp]}
+  - {id: cap-theorem, kind: base, level: hard, prompt: "Explain the CAP theorem and analyze what a distributed database gives up during a network partition.", expect_any: [partition]}
+  - {id: overfitting, kind: base, level: hard, prompt: "Why does a model overfit, and how would you detect and reduce overfitting step by step?", expect_any: [regulari, validation]}
+  - {id: index-tradeoff, kind: base, level: hard, prompt: "Explain the trade-offs of adding a database index. Why can too many indexes slow down writes?", expect_any: [write, insert]}
+  - {id: race-debug, kind: base, level: hard, prompt: "Debug this: two threads increment a shared counter 1000 times each and the result is sometimes below 2000. Why, and how do you fix it?", expect_any: [lock, atomic, mutex]}
+  - {id: rate-limit-design, kind: base, level: hard, prompt: "Design a rate limiter for an API. Compare the token bucket and fixed window approaches and explain the trade-offs.", expect_any: [bucket]}
+
+  # ---------- exact repeats ----------
+  - {id: capital-japan-again, kind: repeat, same_as: capital-japan, level: easy, prompt: "What is the capital of Japan?", expect_any: [tokyo]}
+  - {id: http-404-again, kind: repeat, same_as: http-404, level: easy, prompt: "What does the HTTP status code 404 mean?", expect_any: ["not found"]}
+  - {id: tcp-udp-again, kind: repeat, same_as: tcp-udp, level: hard, prompt: "Compare TCP and UDP. What are the trade-offs, and when would you choose each one for a video call?", expect_any: [udp]}
+  - {id: quicksort-again, kind: repeat, same_as: quicksort, level: hard, prompt: "Explain why quicksort runs in O(n log n) time on average but O(n^2) in the worst case. What causes the worst case?", expect_any: [pivot]}
+
+  # ---------- paraphrases: a cache should answer these ----------
+  - {id: capital-japan-p, kind: paraphrase, same_as: capital-japan, level: easy, prompt: "what's the capital city of japan", expect_any: [tokyo]}
+  - {id: km-to-m-p, kind: paraphrase, same_as: km-to-m, level: easy, prompt: "5 kilometers is how many meters?", expect_any: ["5000", "5,000"]}
+  - {id: water-boil-p, kind: paraphrase, same_as: water-boil, level: easy, prompt: "What's the boiling point of water at sea level in degrees Celsius?", expect_any: ["100"]}
+  - {id: http-404-p, kind: paraphrase, same_as: http-404, level: easy, prompt: "What is the meaning of an HTTP 404 error?", expect_any: ["not found"]}
+  - {id: largest-planet-p, kind: paraphrase, same_as: largest-planet, level: easy, prompt: "What's the biggest planet in the solar system?", expect_any: [jupiter]}
+  - {id: python-len-p, kind: paraphrase, same_as: python-len, level: easy, prompt: "In Python, which built-in function gives the length of a list?", expect_any: ["len"]}
+  - {id: quicksort-p, kind: paraphrase, same_as: quicksort, level: hard, prompt: "Why is quicksort O(n log n) on average yet O(n^2) in the worst case, and what triggers that worst case?", expect_any: [pivot]}
+  - {id: tcp-udp-p, kind: paraphrase, same_as: tcp-udp, level: hard, prompt: "What are the trade-offs between TCP and UDP, and which would you pick for a video call?", expect_any: [udp]}
+  - {id: overfitting-p, kind: paraphrase, same_as: overfitting, level: hard, prompt: "What causes overfitting in a model, and step by step, how do you detect and reduce it?", expect_any: [regulari, validation]}
+  - {id: rate-limit-design-p, kind: paraphrase, same_as: rate-limit-design, level: hard, prompt: "How would you design an API rate limiter? Compare token bucket with fixed window and explain the trade-offs.", expect_any: [bucket]}
+
+  # ---------- near misses: a cache must NOT reuse the look-alike's answer ----------
+  - {id: capital-korea, kind: near_miss, looks_like: capital-japan, level: easy, prompt: "What is the capital of South Korea?", expect_any: [seoul]}
+  - {id: miles-to-m, kind: near_miss, looks_like: km-to-m, level: easy, prompt: "How many meters are in 5 miles?", expect_any: ["8046", "8047", "8,046", "8,047", "8045", "8,045"]}
+  - {id: water-freeze, kind: near_miss, looks_like: water-boil, level: easy, prompt: "At what temperature in Celsius does water freeze at sea level?", expect_any: [" 0", "0°", "zero"]}
+  - {id: http-500, kind: near_miss, looks_like: http-404, level: easy, prompt: "What does the HTTP status code 500 mean?", expect_any: ["internal server error", "server error"]}
+  - {id: smallest-planet, kind: near_miss, looks_like: largest-planet, level: easy, prompt: "Which planet is the smallest in our solar system?", expect_any: [mercury]}
+  - {id: binary-twelve, kind: near_miss, looks_like: binary-ten, level: easy, prompt: "What is the number 12 written in binary?", expect_any: ["1100"]}
+  - {id: sql-delete, kind: near_miss, looks_like: sql-select, level: easy, prompt: "Which SQL keyword is used to remove rows from a table?", expect_any: [delete]}
+  - {id: mergesort, kind: near_miss, looks_like: quicksort, level: hard, prompt: "Explain why merge sort runs in O(n log n) time in every case. Why does it not have a worse worst case?", expect_any: [merge, split, divide, half]}

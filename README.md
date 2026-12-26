@@ -2,6 +2,8 @@
 
 **One OpenAI-compatible endpoint in front of many models, with the controls an internal AI platform needs: routing with fallback, a semantic cache, per-team budgets and rate limits, and live metrics.**
 
+**[Live site →](https://enoch-nemili.github.io/llm-gateway/)**
+
 [![CI](https://github.com/Enoch-Nemili/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoch-Nemili/llm-gateway/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)

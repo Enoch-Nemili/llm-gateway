@@ -4,7 +4,7 @@ function bars(root){root.querySelectorAll('.t i[data-w]').forEach(i=>i.style.wid
 const root=document.documentElement;
 try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}
 const tb=document.querySelector('.theme');
-if(tb)tb.addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+if(tb)tb.addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':true;
  root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');bars(e.target);io.unobserve(e.target)}}),{threshold:.12});

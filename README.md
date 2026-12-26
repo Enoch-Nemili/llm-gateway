@@ -1,8 +1,17 @@
+<!-- top -->
+<a href="https://enoch-nemili.github.io/llm-gateway/"><img src="docs/social-preview.png" alt="LLM Gateway" width="100%"></a>
+
 # LLM Gateway
 
-**One OpenAI-compatible endpoint in front of many models, with the controls an internal AI platform needs: routing with fallback, a semantic cache, per-team budgets and rate limits, and live metrics.**
+One front door for many AI models. It sends easy questions to a small model, remembers repeated ones, and tracks what each team spends.
 
-**[Live site →](https://enoch-nemili.github.io/llm-gateway/)**
+**Result:** half the estimated cost and 44% less time on a 38-request test, with every answer still correct.
+
+**[Open the website](https://enoch-nemili.github.io/llm-gateway/)** · [All my projects](https://enoch-nemili.github.io/)
+
+---
+
+**One OpenAI-compatible endpoint in front of many models, with the controls an internal AI platform needs: routing with fallback, a semantic cache, per-team budgets and rate limits, and live metrics.**
 
 [![CI](https://github.com/Enoch-Nemili/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/Enoch-Nemili/llm-gateway/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)

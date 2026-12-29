@@ -14,14 +14,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/premium.css">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="canonical" href="https://enoch-nemili.github.io/llm-gateway/">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<meta name="theme-color" content="#07111f">
+<meta name="author" content="Enoch Das Nemili">
+<meta property="og:image" content="https://enoch-nemili.github.io/llm-gateway/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "LLM Gateway", "url": "https://enoch-nemili.github.io/llm-gateway/", "codeRepository": "https://github.com/Enoch-Nemili/llm-gateway", "author": {"@type": "Person", "name": "Enoch Das Nemili", "url": "https://enoch-nemili.github.io/"}, "description": "An OpenAI-compatible LLM gateway with routing, fallback, a semantic cache, per-team budgets and metrics. Halved notional cost with no wrong cache hits."}</script>
+<link rel="stylesheet" href="assets/access.css">
 </head>
 <body style="--agent:#22d3ee">
+<a class="skip-link" href="#content">Skip to the content</a>
+<noscript><p class="needs-js">The interactive parts of this page need JavaScript turned on.</p></noscript>
 <div class="progress" aria-hidden="true"></div>
 <nav class="top" aria-label="Page"><div class="wrap">
   <a class="home" href="https://enoch-nemili.github.io/">Enoch Das Nemili <span>/ LLM Gateway</span></a>
   <div class="links"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#cache">Cache threshold</a><a href="#load">Under load</a><a href="#limits">Limits</a><button class="theme" type="button" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><a class="btn" href="https://github.com/Enoch-Nemili/llm-gateway"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a></div>
 </div></nav>
-<main>
+<main id="content" tabindex="-1">
 <header class="hero live"><div id="stage"><div class="area">
 <div class="wrap intro"><div class="hcopy"><h1>One endpoint in front of every model.</h1>
 <p class="lede">Your app sends every question to one place. The gateway picks the right model, reuses old answers, keeps each team inside its budget, and carries on when a model goes down.</p>
